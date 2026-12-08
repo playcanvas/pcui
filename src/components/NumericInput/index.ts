@@ -319,7 +319,8 @@ class NumericInput extends InputElement {
                     operators.forEach((operator) => {
                         const expressionArr = expression.split(operator);
                         expressionArr.forEach((_, i) => {
-                            expressionArr[i] = expressionArr[i].replace(/^0+/, '');
+                            // strip leading zeros (they would make an octal literal), but keep a lone 0
+                            expressionArr[i] = expressionArr[i].replace(/^0+(?=\d)/, '');
                         });
                         expression = expressionArr.join(operator);
                     });
