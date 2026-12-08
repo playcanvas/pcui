@@ -89,6 +89,35 @@ describe('NumericInput', () => {
             strictEqual(numericInput.value, 5);
         });
 
+        it('zero operands', () => {
+            const numericInput = new NumericInput();
+
+            numericInput.value = "2 * 0 + 3";
+            strictEqual(numericInput.value, 3);
+
+            numericInput.value = "1 - 0 + 1";
+            strictEqual(numericInput.value, 2);
+
+            numericInput.value = "5 + 0";
+            strictEqual(numericInput.value, 5);
+
+            numericInput.value = "5 - 0";
+            strictEqual(numericInput.value, 5);
+
+            numericInput.value = "(2 + 0) * 3";
+            strictEqual(numericInput.value, 6);
+        });
+
+        it('leading zeros', () => {
+            const numericInput = new NumericInput();
+
+            numericInput.value = "007 + 01";
+            strictEqual(numericInput.value, 8);
+
+            numericInput.value = "00.5 * 2";
+            strictEqual(numericInput.value, 1);
+        });
+
         it('parentheses', () => {
             const numericInput = new NumericInput();
 
