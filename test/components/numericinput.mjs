@@ -1,5 +1,5 @@
 import { describe, it } from 'node:test';
-import { strictEqual } from 'assert';
+import { deepStrictEqual, strictEqual } from 'assert';
 
 import '../../utils/jsdom-globals.mjs';
 
@@ -51,6 +51,54 @@ describe('NumericInput', () => {
         document.body.removeChild(numericInput.dom);
 
         numericInput.destroy();
+    });
+
+    describe('keyChange', () => {
+        // append one character at a time and release the key, as typing in a browser does
+        const type = (numericInput, text) => {
+            for (const key of text) {
+                numericInput.input.value += key;
+                numericInput.input.dispatchEvent(new KeyboardEvent('keyup', { key }));
+            }
+        };
+
+        const typeInto = (args, text) => {
+            const numericInput = new NumericInput({ keyChange: true, ...args });
+            numericInput.input.value = '';
+            type(numericInput, text);
+            return numericInput;
+        };
+
+        it('keeps decimals and negative numbers while they are typed', () => {
+            for (const text of ['1.5', '0.05', '-5']) {
+                const numericInput = typeInto({}, text);
+                strictEqual(numericInput.input.value, text);
+                strictEqual(numericInput.value, Number(text));
+            }
+        });
+
+        it('does not clamp a number that is still being typed', () => {
+            const numericInput = typeInto({ min: 10, value: 10 }, '15');
+            strictEqual(numericInput.input.value, '15');
+            strictEqual(numericInput.value, 15);
+        });
+
+        it('emits change as each complete number is typed', () => {
+            const numericInput = new NumericInput({ keyChange: true });
+            const values = [];
+            numericInput.on('change', value => values.push(value));
+            numericInput.input.value = '';
+            type(numericInput, '1.25');
+            deepStrictEqual(values, [1, 1.2, 1.25]);
+        });
+
+        it('normalizes unfinished text when it is committed', () => {
+            const numericInput = typeInto({}, '2+3');
+            strictEqual(numericInput.input.value, '2+3');
+            numericInput.input.dispatchEvent(new window.Event('change'));
+            strictEqual(numericInput.input.value, '5');
+            strictEqual(numericInput.value, 5);
+        });
     });
 
     describe('expressions', () => {

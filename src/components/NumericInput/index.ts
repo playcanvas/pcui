@@ -257,7 +257,14 @@ class NumericInput extends InputElement {
 
     protected _onInputChange(evt: Event) {
         // get the content of the input, normalize it and set it as the current value
-        this.value = this._normalizeValue(this._domInput.value);
+        const text = this._domInput.value;
+        const value = this._normalizeValue(text);
+
+        // setting the value rewrites the field, so with keyChange leave unfinished text such as
+        // '1.' or '-' alone until it is committed with Enter or blur
+        if (evt.type === 'keyup' && String(value ?? '') !== text) return;
+
+        this.value = value;
     }
 
     protected _onInputKeyDown(evt: KeyboardEvent) {
