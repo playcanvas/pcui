@@ -21,6 +21,23 @@ describe('SelectInput', () => {
         strictEqual(input._value, '1');
     });
 
+    it('keeps decimals in number values', () => {
+        const input = new SelectInput({
+            type: 'number',
+            value: 0.5,
+            options: [
+                { v: 0.5, t: 'half' },
+                { v: 1.5, t: 'one and a half' }
+            ]
+        });
+
+        strictEqual(input.value, 0.5);
+
+        input.value = 1.5;
+
+        strictEqual(input.value, 1.5);
+    });
+
     it('uses custom equality for multi-select values', () => {
         const next = {};
         let receiver;
