@@ -138,10 +138,7 @@ class GridView extends Container {
         }
         let evtSelect = item.on('select', () => this._onSelectItem(item));
 
-        let evtDeselect: EventHandle;
-        if (this._allowDeselect) {
-            evtDeselect = item.on('deselect', () => this._onDeselectItem(item));
-        }
+        let evtDeselect = item.on('deselect', () => this._onDeselectItem(item));
 
         if (this._filterFn && !this._filterFn(item)) {
             item.hidden = true;
@@ -154,10 +151,8 @@ class GridView extends Container {
             evtSelect.unbind();
             evtSelect = null;
 
-            if (this._allowDeselect) {
-                evtDeselect.unbind();
-                evtDeselect = null;
-            }
+            evtDeselect.unbind();
+            evtDeselect = null;
         });
     }
 
@@ -212,7 +207,7 @@ class GridView extends Container {
                 }
             }
 
-            if (othersSelected) {
+            if (othersSelected || (!this._multiSelect && !this._allowDeselect)) {
                 item.selected = true;
             } else {
                 item.selected = !item.selected;

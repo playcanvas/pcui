@@ -184,4 +184,36 @@ describe('GridView', () => {
             document.body.removeChild(gridView.dom);
         });
     });
+
+    describe('allowDeselect: false', () => {
+        const buildSingleSelect = () => {
+            const gridView = new GridView({ multiSelect: false, allowDeselect: false });
+            const item1 = new GridViewItem({ text: 'item1' });
+            const item2 = new GridViewItem({ text: 'item2' });
+            gridView.append(item1);
+            gridView.append(item2);
+            return { gridView, item1, item2 };
+        };
+
+        it('lists only the items that are still selected', () => {
+            const { gridView, item1, item2 } = buildSingleSelect();
+
+            item1.dom.click();
+            item2.dom.click();
+
+            strictEqual(item1.selected, false);
+            strictEqual(gridView.selected.length, 1);
+            strictEqual(gridView.selected[0], item2);
+        });
+
+        it('keeps the item selected when it is clicked again', () => {
+            const { gridView, item1 } = buildSingleSelect();
+
+            item1.dom.click();
+            item1.dom.click();
+
+            strictEqual(item1.selected, true);
+            strictEqual(gridView.selected.length, 1);
+        });
+    });
 });
