@@ -465,7 +465,7 @@ class SelectInput extends Element implements IBindable<unknown>, IFocusable {
             if (!value) {
                 value = 0;
             } else {
-                value = parseInt(value as string, 10);
+                value = parseFloat(value as string);
             }
         } else if (this._type === 'boolean') {
             return !!value;
